@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Итоги года — С Днём Рождения, Алекс!</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #090a0f;
+      --glass-border: rgba(255, 255, 255, 0.18);
+      --glass-highlight: rgba(255, 255, 255, 0.35);
+      --text-main: #ffffff;
+      --text-muted: rgba(255, 255, 255, 0.78);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; }
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    .ambient-bg { position: fixed; inset: 0; z-index: 0; overflow: hidden; background: radial-gradient(circle at 50% 50%, #151828 0%, #07080c 100%); }
+    .orb { position: absolute; border-radius: 50%; filter: blur(75px); opacity: 0.75; transition: all 1.2s ease; animation: floatOrb 12s infinite alternate ease-in-out; }
+    .orb-1 { width: 320px; height: 320px; top: -60px; left: -60px; background: #6d28d9; }
+    .orb-2 { width: 350px; height: 350px; bottom: -80px; right: -60px; background: #0284c7; animation-delay: -4s; }
+    .orb-3 { width: 240px; height: 240px; top: 45%; left: 30%; background: #db2777; animation-delay: -8s; }
+    @keyframes floatOrb { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(35px, -45px) scale(1.15); } }
+
+    .story-wrapper {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100dvh;
+      max-width: 480px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      padding: calc(env(safe-area-inset-top, 12px) + 10px) 14px calc(env(safe-area-inset-bottom, 12px) + 14px);
+    }
+
+    .progress-bar-container { display: flex; gap: 5px; width: 100%; z-index: 20; margin-bottom: 10px; }
+    .progress-segment { flex: 1; height: 3.5px; background: rgba(255, 255, 255, 0.22); border-radius: 99px; overflow: hidden; }
+    .progress-fill { width: 0%; height: 100%; background: #ffffff; border-radius: 99px; box-shadow: 0 0 8px rgba(255, 255, 255, 0.8); transition: width 0.3s ease; }
+
+    .top-controls { display: flex; justify-content: space-between; align-items: center; z-index: 20; margin-bottom: 10px; }
+    .story-badge { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 6px 12px; border-radius: 99px; background: rgba(255, 255, 255, 0.1); border: 1px solid var(--glass-border); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+    .sound-btn { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--glass-border); background: rgba(255, 255, 255, 0.12); backdrop-filter: blur(12px); color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 15px; }
+
+    .slides-viewport { position: relative; flex: 1; width: 100%; display: flex; align-items: center; justify-content: center; min-height: 0; }
+    .glass-card {
+      position: absolute;
+      inset: 0;
+      border-radius: 26px;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.04) 100%);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45), inset 0 1px 1px var(--glass-highlight);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      padding: 18px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      opacity: 0;
+      transform: scale(0.96) translateY(8px);
+      pointer-events: none;
+      transition: opacity 0.38s ease, transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow: hidden;
+    }
+    .glass-card.active { opacity: 1; transform: scale(1) translateY(0); pointer-events: auto; }
+
+    .slide-kicker { font-size: 12px; font-weight: 700; color: #a5b4fc; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.06em; }
+    .slide-title { font-family: 'Archivo', 'Inter', sans-serif; font-size: 22px; font-weight: 800; line-height: 1.18; }
+    .slide-title.hero-bday { font-size: 26px; background: linear-gradient(90deg, #ffffff, #fbcfe8, #c7d2fe); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+    .media-box {
+      position: relative;
+      width: 100%;
+      flex: 1;
+      min-height: 140px;
+      margin: 12px 0;
+      border-radius: 18px;
+      overflow: hidden;
+      background: rgba(0, 0, 0, 0.32);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 5;
+    }
+    .media-box img, .media-box video { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0 6px; }
+    .stat-pill { background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 16px; padding: 10px 12px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.2); }
+    .stat-pill.full { grid-column: span 2; }
+    .stat-number { font-family: 'Archivo', sans-serif; font-size: 18px; font-weight: 800; background: linear-gradient(90deg, #ffffff, #c7d2fe); -webkit-background-clip: text; -webkit-text-fill-color: transparent; line-height: 1.1; margin-bottom: 3px; }
+    .stat-label { font-size: 13px; color: var(--text-main); line-height: 1.25; font-weight: 500; }
+
+    .slide-desc { font-size: 14px; line-height: 1.4; color: var(--text-muted); }
+    .final-wish-text { font-size: 14px; line-height: 1.42; color: rgba(255, 255, 255, 0.92); margin-top: 8px; }
+
+    .side-arrow {
+      position: fixed;
+      top: 52%;
+      transform: translateY(-50%);
+      z-index: 30;
+      width: 38px;
+      height: 54px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(15, 17, 26, 0.55);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: #fff;
+      font-size: 24px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+      transition: opacity 0.25s ease, transform 0.15s ease;
+    }
+    .side-arrow:active { transform: translateY(-50%) scale(0.92); }
+    .side-arrow.left { left: 6px; }
+    .side-arrow.right { right: 6px; }
+    .side-arrow.hidden { opacity: 0; pointer-events: none; }
+
+    .start-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: radial-gradient(circle at 50% 35%, #181c30 0%, #08090e 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      transition: opacity 0.45s ease;
+    }
+    .start-overlay.hidden { opacity: 0; pointer-events: none; }
+    #snowCanvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+    .start-content { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; max-width: 340px; }
+    .start-title { font-family: 'Archivo', 'Inter', sans-serif; font-size: 28px; font-weight: 800; line-height: 1.2; margin-top: 14px; }
+    .start-btn {
+      margin-top: 28px;
+      padding: 16px 32px;
+      border-radius: 99px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: linear-gradient(135deg, rgba(255,255,255,0.24), rgba(255,255,255,0.08));
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45), inset 0 1px 1px rgba(255,255,255,0.4);
+    }
+    .start-btn:active { transform: scale(0.96); }
+
+    .cta-btn {
+      margin-top: 10px;
+      width: 100%;
+      padding: 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      position: relative;
+      z-index: 25;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="ambient-bg">
+    <div class="orb orb-1" id="orb1"></div>
+    <div class="orb orb-2" id="orb2"></div>
+    <div class="orb orb-3" id="orb3"></div>
+  </div>
+
+  <audio id="bgMusic" loop preload="auto"></audio>
+
+  <div class="start-overlay" id="startOverlay">
+    <canvas id="snowCanvas"></canvas>
+    <div class="start-content">
+      <div class="story-badge">Telegram • Итоги</div>
+      <h1 class="start-title">Открыть свои итоги года в Телеграме</h1>
+      <button class="start-btn" id="startBtn">Смотреть ✨</button>
+    </div>
+  </div>
+
+  <div class="story-wrapper" id="storyWrapper">
+    <div class="progress-bar-container" id="progressBar"></div>
+    <div class="top-controls">
+      <div class="story-badge" id="badgeText">1 / 5</div>
+      <button class="sound-btn" id="soundToggle" title="Звук">🔊</button>
+    </div>
+    <div class="slides-viewport" id="slidesContainer"></div>
+  </div>
+
+  <button class="side-arrow left hidden" id="prevBtn" aria-label="Назад">‹</button>
+  <button class="side-arrow right" id="nextBtn" aria-label="Вперёд">›</button>
+
+  <script>
+    const CONFIG = {
+      backgroundMusicUrl: "music.mp3",
+      slides: [
+        {
+          colors: ["#6d28d9", "#0284c7", "#db2777"],
+          title: "В этом году ты исследовал ещё больше гримёрок, чем планировалось",
+          type: "photo",
+          mediaUrl: "photo1.jpg",
+          description: "Желаем от всего Telegram-сообщества, чтобы DK позвал тебя лично сделать ему отчёт с концерта и чтобы ты не тратил на это ни копейки"
+        },
+        {
+          colors: ["#059669", "#0284c7", "#4f46e5"],
+          title: "Топ-3 твоих самых главных заслуги за эти несколько месяцев, которых я тебя знаю",
+          type: "stats_photo",
+          stats: [
+            { number: "01", label: "Знакомство со мной" },
+            { number: "02", label: "Туса на концертах со мной" },
+            { number: "03", label: "Фотка с Алёной Швец, конечно же", full: true }
+          ],
+          description: "Но одна вещь меня удивила очень сильно..",
+          mediaUrl: "photo2.jpg"
+        },
+        {
+          colors: ["#e11d48", "#7c3aed", "#f59e0b"],
+          title: "Твой самый прослушиваемый релиз в Telegram — мой дисс на Фиму",
+          type: "video",
+          mediaUrl: "video1.mp4",
+          description: "В твой топ-5 артистов входит только один человек — это Марк"
+        },
+        {
+          colors: ["#2563eb", "#9333ea", "#06b6d4"],
+          title: "Я ОЧЕНЬ ЗАВИДУЮ!",
+          type: "photo",
+          mediaUrl: "photo3.jpg",
+          description: "Надеюсь, у нас получится сгонять на её концерты в Санкт-Петербурге"
+        },
+        {
+          colors: ["#db2777", "#6366f1", "#10b981"],
+          title: "С Днём Рождения, Алекс!",
+          type: "final_wish_photo",
+          wishText: "Желаю тебе, чтобы фотографии одобряли в тот же день, когда ты их отправлял, чтобы тебя приглашали на все мероприятия, которые ты хотел, и давали немалые деньги за отчёты, а особенно за Meet&Greet)) Чтобы у тебя было самое лучшее оборудование для фотографий, короче всего самого-самого-самого крутого, и, конечно же, носи с удовольствием носочки 67",
+          mediaUrl: "photo4.jpg",
+          showRestartButton: true
+        }
+      ]
+    };
+
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      if (tg.disableVerticalSwipes) tg.disableVerticalSwipes();
+      if (tg.setHeaderColor) tg.setHeaderColor('#090a0f');
+    }
+
+    const canvas = document.getElementById('snowCanvas');
+    const ctx = canvas.getContext('2d');
+    let flakes = [];
+    let snowAnimId = null;
+
+    function resizeSnow() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeSnow);
+    resizeSnow();
+
+    for (let i = 0; i < 85; i++) {
+      flakes.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 2.8 + 1,
+        d: Math.random() * 1.2 + 0.4,
+        drift: Math.random() * 0.6 - 0.3
+      });
+    }
+
+    function drawSnow() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
+      ctx.beginPath();
+      for (let f of flakes) {
+        ctx.moveTo(f.x, f.y);
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      }
+      ctx.fill();
+      for (let f of flakes) {
+        f.y += f.d;
+        f.x += f.drift;
+        if (f.y > canvas.height) { f.y = -5; f.x = Math.random() * canvas.width; }
+        if (f.x > canvas.width) f.x = 0;
+        if (f.x < 0) f.x = canvas.width;
+      }
+      snowAnimId = requestAnimationFrame(drawSnow);
+    }
+    drawSnow();
+
+    const bgMusic = document.getElementById('bgMusic');
+    if (CONFIG.backgroundMusicUrl) {
+      bgMusic.src = CONFIG.backgroundMusicUrl;
+      bgMusic.volume = 0.45;
+    }
+
+    const slidesContainer = document.getElementById('slidesContainer');
+    const progressBar = document.getElementById('progressBar');
+    const badgeText = document.getElementById('badgeText');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    let currentIndex = 0;
+    let isMuted = false;
+
+    CONFIG.slides.forEach((slide, idx) => {
+      const seg = document.createElement('div');
+      seg.className = 'progress-segment';
+      const fill = document.createElement('div');
+      fill.className = 'progress-fill';
+      fill.id = `fill-${idx}`;
+      seg.appendChild(fill);
+      progressBar.appendChild(seg);
+
+      const card = document.createElement('div');
+      card.className = 'glass-card';
+      card.id = `slide-${idx}`;
+
+      const counterLabel = `${idx + 1} / ${CONFIG.slides.length}`;
+
+      if (slide.type === 'photo') {
+        card.innerHTML = `
+          <div>
+            <div class="slide-kicker">${counterLabel}</div>
+            <h2 class="slide-title">${slide.title}</h2>
+          </div>
+          <div class="media-box"><img src="${slide.mediaUrl}" alt="" /></div>
+          <div><p class="slide-desc">${slide.description}</p></div>
+        `;
+      } else if (slide.type === 'video') {
+        card.innerHTML = `
+          <div>
+            <div class="slide-kicker">${counterLabel}</div>
+            <h2 class="slide-title">${slide.title}</h2>
+          </div>
+          <div class="media-box"><video id="video-${idx}" src="${slide.mediaUrl}" playsinline webkit-playsinline preload="auto" controls></video></div>
+          <div><p class="slide-desc">${slide.description}</p></div>
+        `;
+      } else if (slide.type === 'stats_photo') {
+        const items = slide.stats.map(st => `
+          <div class="stat-pill ${st.full ? 'full' : ''}">
+            <div class="stat-number">${st.number}</div>
+            <div class="stat-label">${st.label}</div>
+          </div>
+        `).join('');
+        card.innerHTML = `
+          <div>
+            <div class="slide-kicker">${counterLabel}</div>
+            <h2 class="slide-title">${slide.title}</h2>
+            <div class="stats-grid">${items}</div>
+            <p class="slide-desc" style="margin-top: 4px;">${slide.description}</p>
+          </div>
+          <div class="media-box" style="margin-bottom: 0;"><img src="${slide.mediaUrl}" alt="" /></div>
+        `;
+      } else if (slide.type === 'final_wish_photo') {
+        const restartBtnHtml = slide.showRestartButton
+          ? `<button class="cta-btn" id="restartBtn">Посмотреть ещё раз ↺</button>`
+          : '';
+        card.innerHTML = `
+          <div>
+            <div class="slide-kicker">${counterLabel}</div>
+            <h2 class="slide-title hero-bday">${slide.title}</h2>
+            <p class="final-wish-text">${slide.wishText}</p>
+          </div>
+          <div class="media-box" style="margin: 10px 0 0;"><img src="${slide.mediaUrl}" alt="" /></div>
+          ${restartBtnHtml}
+        `;
+      }
+
+      slidesContainer.appendChild(card);
+    });
+
+    const restartBtn = document.getElementById('restartBtn');
+    if (restartBtn) {
+      restartBtn.addEventListener('click', () => goToSlide(0));
+    }
+
+    function updateOrbs(c) {
+      if (!c || c.length < 3) return;
+      document.getElementById('orb1').style.background = c[0];
+      document.getElementById('orb2').style.background = c[1];
+      document.getElementById('orb3').style.background = c[2];
+    }
+
+    function stopAllVideos() {
+      document.querySelectorAll('video').forEach(v => {
+        v.pause();
+        v.currentTime = 0;
+        v.onended = null;
+      });
+    }
+
+    function updateNavButtons() {
+      prevBtn.classList.toggle('hidden', currentIndex === 0);
+      nextBtn.classList.toggle('hidden', currentIndex === CONFIG.slides.length - 1);
+    }
+
+    function goToSlide(index) {
+      if (index < 0 || index >= CONFIG.slides.length) return;
+      stopAllVideos();
+
+      currentIndex = index;
+      const slide = CONFIG.slides[index];
+      badgeText.textContent = `${index + 1} / ${CONFIG.slides.length}`;
+
+      document.querySelectorAll('.glass-card').forEach((c, i) => {
+        c.classList.toggle('active', i === index);
+      });
+
+      CONFIG.slides.forEach((_, i) => {
+        document.getElementById(`fill-${i}`).style.width = i <= index ? '100%' : '0%';
+      });
+
+      updateOrbs(slide.colors);
+      updateNavButtons();
+
+      if (slide.type === 'video') {
+        const videoEl = document.getElementById(`video-${index}`);
+        if (videoEl) {
+          if (CONFIG.backgroundMusicUrl && !bgMusic.paused) {
+            bgMusic.pause();
+          }
+          videoEl.muted = isMuted;
+          videoEl.play().catch(() => {});
+
+          videoEl.onended = () => {
+            if (CONFIG.backgroundMusicUrl && !isMuted && bgMusic.paused) {
+              bgMusic.play().catch(() => {});
+            }
+          };
+        }
+      } else {
+        if (CONFIG.backgroundMusicUrl && !isMuted && bgMusic.paused) {
+          bgMusic.play().catch(() => {});
+        }
+      }
+    }
+
+    document.getElementById('startBtn').addEventListener('click', () => {
+      document.getElementById('startOverlay').classList.add('hidden');
+      cancelAnimationFrame(snowAnimId);
+      if (CONFIG.backgroundMusicUrl) {
+        bgMusic.play().catch(() => {});
+      }
+      goToSlide(0);
+    });
+
+    document.getElementById('soundToggle').addEventListener('click', () => {
+      isMuted = !isMuted;
+      bgMusic.muted = isMuted;
+      document.querySelectorAll('video').forEach(v => v.muted = isMuted);
+      document.getElementById('soundToggle').textContent = isMuted ? '🔇' : '🔊';
+    });
+
+    prevBtn.addEventListener('click', () => goToSlide(currentIndex - 1));
+    nextBtn.addEventListener('click', () => goToSlide(currentIndex + 1));
+
+    let touchStartX = 0;
+    let touchStartY = 0;
+    const wrapper = document.getElementById('storyWrapper');
+
+    wrapper.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+      touchStartY = e.changedTouches[0].screenY;
+    }, { passive: true });
+
+    wrapper.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].screenX - touchStartX;
+      const dy = e.changedTouches[0].screenY - touchStartY;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
+        if (dx < 0) goToSlide(currentIndex + 1);
+        else goToSlide(currentIndex - 1);
+      }
+    }, { passive: true });
+  </script>
+</body>
+</html>
