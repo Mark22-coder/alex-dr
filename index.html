@@ -82,8 +82,8 @@
 
     .slide-kicker { font-size: 12px; font-weight: 700; color: #a5b4fc; margin-bottom: 4px; letter-spacing: 0.05em; }
     .slide-title { font-family: 'Archivo', 'Inter', sans-serif; font-size: 21px; font-weight: 800; line-height: 1.18; }
+    .slide-subtitle { font-size: 13.5px; line-height: 1.35; color: rgba(255, 255, 255, 0.72); margin-top: 5px; }
 
-    /* Медиа-блок с размытым фоном (blur-backdrop) + полный кадр без обрезки (object-fit: contain) */
     .media-box {
       position: relative;
       width: 100%;
@@ -121,14 +121,12 @@
       display: block;
     }
 
-    /* Плашки заслуг на 2 слайде */
     .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0 8px; }
     .stat-pill { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 16px; padding: 10px 10px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.2); }
     .stat-pill.full { grid-column: span 2; }
     .stat-number { font-family: 'Archivo', sans-serif; font-size: 16px; font-weight: 800; color: #a5b4fc; line-height: 1.1; margin-bottom: 3px; }
     .stat-label { font-size: 12.5px; font-weight: 500; color: #ffffff; line-height: 1.25; }
 
-    /* Финальный текст */
     .final-wish {
       font-size: 13.5px;
       line-height: 1.38;
@@ -139,7 +137,6 @@
 
     .slide-desc { font-size: 14px; line-height: 1.38; color: var(--text-muted); }
 
-    /* Боковые стеклянные стрелочки (сдвинуты к самым краям, чтобы не закрывать текст) */
     .nav-arrow {
       position: fixed;
       top: 50%;
@@ -166,7 +163,6 @@
     .nav-prev { left: 4px; }
     .nav-next { right: 4px; }
 
-    /* Стартовый экран */
     .start-overlay {
       position: fixed;
       inset: 0;
@@ -233,7 +229,7 @@
   <div class="story-wrapper" id="storyWrapper">
     <div class="progress-bar-container" id="progressBar"></div>
     <div class="top-controls">
-      <div class="story-badge" id="badgeText">1 / 5</div>
+      <div class="story-badge" id="badgeText">1 / 6</div>
       <button class="sound-btn" id="soundToggle">🔊</button>
     </div>
     <div class="slides-viewport" id="slidesContainer"></div>
@@ -269,6 +265,14 @@
           mediaUrl: "photo2.jpg"
         },
         {
+          colors: ["#8b5cf6", "#ec4899", "#06b6d4"],
+          title: "Клип этого года",
+          subtitle: "Это тот самый клип, который ты сделал своими руками",
+          type: "video",
+          mediaUrl: "video2.mp4",
+          description: "Поэтому благодаря тебе случилось невозможное"
+        },
+        {
           colors: ["#e11d48", "#7c3aed", "#f59e0b"],
           title: "Твой самый прослушиваемый релиз в Telegram — мой дисс на Фиму",
           type: "video",
@@ -301,7 +305,6 @@
       if (tg.setHeaderColor) tg.setHeaderColor('#090a0f');
     }
 
-    // Анимация падающего снега на 1 экране
     const canvas = document.getElementById('snowCanvas');
     const ctx = canvas.getContext('2d');
     let snowActive = true;
@@ -366,12 +369,14 @@
       card.className = 'glass-card';
       card.id = `slide-${idx}`;
       const counterStr = `${idx + 1} / ${totalSlides}`;
+      const subtitleHtml = slide.subtitle ? `<p class="slide-subtitle">${slide.subtitle}</p>` : '';
 
       if (slide.type === 'photo') {
         card.innerHTML = `
           <div>
             <div class="slide-kicker">${counterStr}</div>
             <h2 class="slide-title">${slide.title}</h2>
+            ${subtitleHtml}
           </div>
           ${buildPhotoBox(slide.mediaUrl)}
           <div><p class="slide-desc">${slide.description}</p></div>
@@ -381,6 +386,7 @@
           <div>
             <div class="slide-kicker">${counterStr}</div>
             <h2 class="slide-title">${slide.title}</h2>
+            ${subtitleHtml}
           </div>
           <div class="media-box">
             <video id="video-${idx}" src="${slide.mediaUrl}" playsinline webkit-playsinline preload="auto"></video>
